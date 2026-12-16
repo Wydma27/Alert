@@ -65,6 +65,7 @@ export function AttendancePage() {
       <>
         <PageHeader title="Lista obecności" />
         <Notice>Nie ma aktywnego alertu. Lista pojawi się tu automatycznie, gdy dyrekcja uruchomi alarm lub ćwiczenia.</Notice>
+        <p className="mt-3 text-muted">Wskazówka: dodaj tę stronę do ekranu głównego telefonu – lista działa także bez zasięgu.</p>
       </>
     );
   }

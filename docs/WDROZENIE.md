@@ -232,9 +232,9 @@ ani `npm run db:local` (to baza tylko do testów).
 
 ## 5. Ćwiczenia – jak je przeprowadzić
 
-1. Pulpit → **ĆWICZENIA** → zdarzenie → zakres → punkty zbiórki → podgląd → PIN.
+1. Pulpit → **ĆWICZENIA** → zdarzenie (zakres i punkty zbiórki domyślne, „Zmień” w razie potrzeby) → PIN.
 2. Rodzice nic nie dostają (symulacja); przykładowy SMS z dopiskiem „CWICZENIA” trafia na numery testowe.
-3. Nauczyciele: telefon → **Lista obecności** → klasa → dotykają uczniów („Więcej”: nieobecny, nieodnaleziony,
+3. Nauczyciele: telefon (lista obecności otwiera się od razu) → klasa → dotykają uczniów („Więcej”: nieobecny, nieodnaleziony,
    odebrany przez upoważnioną osobę).
 4. Dyrekcja: **Centrum alertu** – doręczenia, „nie dotarło” (telefon do rodzica), zmiana punktu zbiórki,
    zakończenie. Raport CSV zostaje w historii.

@@ -27,7 +27,7 @@ function Stat({ label, value, to, icon }: { label: string; value: number; to: st
   );
 }
 
-/** Baner trwającego alertu / ćwiczeń – prowadzi do centrum alertu albo listy obecności. */
+/** Baner trwającego alertu / ćwiczeń – prowadzi do centrum alertu. */
 function ActiveAlertBanner({ to, drill, children }: { to: string; drill: boolean; children: React.ReactNode }) {
   return (
     <Link
@@ -43,43 +43,14 @@ function ActiveAlertBanner({ to, drill, children }: { to: string; drill: boolean
   );
 }
 
+/** Pulpit dyrekcji (nauczyciel zaczyna od listy obecności). */
 export function DashboardPage() {
-  const { me, hasRole } = useAuth();
-  const isSender = hasRole('ADMIN', 'DYREKCJA');
+  const { me } = useAuth();
   const active = useActiveAlert();
   const { data, error, isLoading } = useQuery({
     queryKey: ['dashboard'],
     queryFn: () => api.get<DashboardDto>('/dashboard'),
-    enabled: isSender,
   });
-
-  if (!isSender) {
-    return (
-      <>
-        <PageHeader title="Pulpit" />
-        {active.data ? (
-          <ActiveAlertBanner to="/obecnosc" drill={active.data.mode === 'DRILL'}>
-            <span className="block text-2xl font-black">
-              {active.data.mode === 'DRILL' ? 'ĆWICZENIA' : 'ALARM'}: {active.data.eventLabel}
-            </span>
-            <span className="mt-1 block text-lg font-semibold">Otwórz listę obecności →</span>
-          </ActiveAlertBanner>
-        ) : (
-          <Card className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-green-50 text-ok">
-              <Icon name="check" className="size-6" />
-            </span>
-            <div>
-              <p className="text-lg">
-                Brak aktywnego alertu. Gdy dyrekcja uruchomi alarm lub ćwiczenia, tutaj pojawi się przycisk do <strong>listy obecności</strong>.
-              </p>
-              <p className="mt-2 text-muted">Wskazówka: dodaj tę stronę do ekranu głównego telefonu – lista działa także bez zasięgu.</p>
-            </div>
-          </Card>
-        )}
-      </>
-    );
-  }
 
   return (
     <>
@@ -114,7 +85,7 @@ export function DashboardPage() {
             </Link>
             <p className="mt-4 text-center text-muted">
               <Icon name="lock" className="mr-1.5 inline size-4 align-[-0.15em]" />
-              Start wymaga PIN-u alarmowego. Przed wysłaniem zobaczysz podgląd SMS-a i liczbę odbiorców.
+              Wybierasz zdarzenie i potwierdzasz PIN-em – przed wysłaniem widać SMS i liczbę odbiorców.
             </p>
           </section>
 

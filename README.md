@@ -18,7 +18,7 @@ Pierwsze ćwiczenia z nauczycielami: [docs/PILOTAZ.md](docs/PILOTAZ.md). Materia
 | Raporty | przy każdej wiadomości: doręczone / nie dotarło / **błędne numery**, ponowienie nieudanych, CSV; zbiorczo „Numery do poprawy” |
 | Tryb awaryjny | baza nie działa → serwer wysyła z zaszyfrowanej kopii kontaktów i dopisuje wysyłki po powrocie bazy; serwer nie działa → **kopia kontaktów w telefonie** (hasło do konta): SMS z telefonu, numery do panelu bramki |
 | Szablony SMS | 5 rodzajów komunikatów, edytor ze znacznikami, podgląd na żywo, licznik znaków i części, tryb bez polskich znaków |
-| Alarm | kreator w 4 krokach (zdarzenie → zakres → punkty zbiórki → podgląd), PIN alarmowy, cała szkoła / klasy / uczniowie, różne punkty dla klas |
+| Alarm | jeden ekran: wybierasz zdarzenie, podgląd SMS liczy się sam, potwierdzasz PIN-em; domyślnie cała szkoła i punkty zbiórki klas („Zmień”: klasy / uczniowie, inne punkty, instrukcja odbioru) |
 | Kolejne komunikaty | zmiana punktu zbiórki, odwołanie alarmu, automatyczne potwierdzenie obecności, informacja o odbiorze dziecka |
 | Wysyłka | **pule**: ta sama treść do wielu numerów jednym zapytaniem (SMSAPI, SerwerSMS), zapytania równolegle; kolejka z ponawianiem i priorytetami (alarm pierwszy), bramka zapasowa z automatycznym przełączeniem, statusy doręczeń |
 | Monitoring | centrum alertu na żywo, lista „nie dotarło” z ponowną wysyłką i telefonem do rodzica, raport CSV, historia |
@@ -64,9 +64,9 @@ Hasło wszystkich kont: `SEED_PASSWORD` w pliku `.env`. Do 2FA potrzebna aplikac
 
 1. **Moje konto** → ustaw **PIN alarmowy** (administrator i dyrekcja).
 2. **Test SMS** → dodaj swój numer jako numer testowy.
-3. **Pulpit** → **ĆWICZENIA** → wybierz zdarzenie, zakres, punkty zbiórki → podgląd → PIN.
+3. **Pulpit** → **ĆWICZENIA** → wybierz zdarzenie (zakres i punkty zbiórki są domyślne, „Zmień” w razie potrzeby) → PIN.
 4. Rodzice nic nie dostają (symulacja), a przykładowy SMS z dopiskiem „CWICZENIA” idzie na numery testowe.
-5. Nauczyciel loguje się na telefonie → **Lista obecności** → klasa → dotyka uczniów. „Więcej”: nieobecny,
+5. Nauczyciel loguje się na telefonie – od razu widzi **listę obecności** → klasa → dotyka uczniów. „Więcej”: nieobecny,
    nieodnaleziony, odebrany przez opiekuna (tylko upoważnione osoby).
 6. Dyrekcja w **Centrum alertu** widzi wszystko na żywo, może zmienić punkt zbiórki, zadzwonić do rodziców,
    do których SMS nie dotarł, i zakończyć alarm. Raport CSV i historia zostają.

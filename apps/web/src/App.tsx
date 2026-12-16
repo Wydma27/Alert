@@ -35,7 +35,7 @@ function RoleGate({ roles, children }: { roles: Role[]; children: ReactNode }) {
 }
 
 export function App() {
-  const { me, loading } = useAuth();
+  const { me, loading, hasRole } = useAuth();
   const location = useLocation();
   useOfflineAutoSync(me);
   // Tryb awaryjny działa bez logowania i bez serwera (kopia kontaktów w urządzeniu, odblokowana PIN-em).
@@ -61,7 +61,8 @@ export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<DashboardPage />} />
+        {/* Nauczyciel od razu widzi listę obecności – to jego jedyne zadanie w alarmie. */}
+        <Route index element={hasRole('ADMIN', 'DYREKCJA') ? <DashboardPage /> : <AttendancePage />} />
         <Route path="alarm/nowy" element={<RoleGate roles={['ADMIN', 'DYREKCJA']}><NewAlertPage /></RoleGate>} />
         <Route path="alarm/:id" element={<RoleGate roles={['ADMIN', 'DYREKCJA']}><CommandCenterPage /></RoleGate>} />
         <Route path="alerty" element={<RoleGate roles={['ADMIN', 'DYREKCJA']}><AlertHistoryPage /></RoleGate>} />

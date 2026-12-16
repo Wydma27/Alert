@@ -64,6 +64,16 @@ export function useOnline() {
   return online;
 }
 
+/** Wartość, która „dogania” podaną po `ms` bez zmian – podgląd liczy się sam, ale nie przy każdym znaku. */
+export function useDebounced<T>(value: T, ms: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return debounced;
+}
+
 export function formatTime(iso: string | null | undefined): string {
   return iso ? new Date(iso).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : '—';
 }

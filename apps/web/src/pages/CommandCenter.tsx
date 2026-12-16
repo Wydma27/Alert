@@ -389,6 +389,14 @@ function ChangePointDialog({
       onClose={onClose}
     >
       <p>Rodzice uczniów z zaznaczonych klas (poza odebranymi) dostaną SMS z nowym miejscem.</p>
+      <Button
+        type="button"
+        variant="secondary"
+        className="self-start"
+        onClick={() => setSelected(selected.length === classes.length ? [] : classes.map((c) => c.id))}
+      >
+        {selected.length === classes.length ? 'Odznacz wszystkie' : 'Wszystkie klasy'}
+      </Button>
       <div className="grid max-h-56 grid-cols-2 overflow-y-auto">
         {classes.map((c) => (
           <Checkbox

@@ -14,8 +14,10 @@ type NavItem = { to: string; label: string; icon: IconName; roles: Role[] };
 const NAV: { title?: string; items: NavItem[] }[] = [
   {
     items: [
-      { to: '/', label: 'Pulpit', icon: 'home', roles: ALL },
-      { to: '/obecnosc', label: 'Lista obecności', icon: 'clipboard', roles: ALL },
+      { to: '/', label: 'Pulpit', icon: 'home', roles: COMMANDERS },
+      { to: '/obecnosc', label: 'Lista obecności', icon: 'clipboard', roles: COMMANDERS },
+      // Nauczyciel: lista obecności jest stroną startową.
+      { to: '/', label: 'Lista obecności', icon: 'clipboard', roles: ['NAUCZYCIEL'] },
     ],
   },
   {

@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
   EMPTY_SELECTION,
@@ -17,6 +17,7 @@ import { SmsBubble, SmsCounter } from '../components/SmsCounter';
 import { Button, Card, Loading, Notice, PageHeader } from '../components/ui';
 import { api, errorMessage } from '../lib/api';
 import { plural } from '../lib/format';
+import { useDebounced } from '../lib/hooks';
 
 export function noticePayload(selection: RecipientSelection, c: ComposerValue) {
   return { selection, body: c.body, sender: c.sender.trim() || null, stripDiacritics: c.stripDiacritics };
@@ -30,8 +31,18 @@ export function NewNoticePage() {
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [pinOpen, setPinOpen] = useState(false);
 
-  const preview = useMutation({
-    mutationFn: () => api.post<NoticePreviewDto>('/notices/preview', noticePayload(selection, composer)),
+  // Podgląd (odbiorcy, koszt, braki) liczy się sam, gdy formularz chwilę się nie zmienia.
+  // Wysłać można tylko to, co widać w aktualnym podglądzie.
+  const current = JSON.stringify({ selection, composer });
+  const settled = useDebounced(current, 500);
+  const s = useMemo(() => JSON.parse(settled) as { selection: RecipientSelection; composer: ComposerValue }, [settled]);
+  const settledReady = !selectionIsEmpty(s.selection) && composerReady(s.composer);
+  const preview = useQuery({
+    queryKey: ['notice-preview', settled],
+    queryFn: () => api.post<NoticePreviewDto>('/notices/preview', noticePayload(s.selection, s.composer)),
+    enabled: settledReady,
+    retry: false,
+    placeholderData: keepPreviousData,
   });
   const send = useMutation({
     mutationFn: (pin: string) => api.post<{ id: number }>('/notices', { ...noticePayload(selection, composer), pin, idempotencyKey }),
@@ -42,16 +53,8 @@ export function NewNoticePage() {
   if (options.error || !options.data) return <Notice tone="error">{errorMessage(options.error)}</Notice>;
   const o = options.data;
   const ready = !selectionIsEmpty(selection) && composerReady(composer);
-  const p = preview.data;
-  // Podgląd dotyczy dokładnie tego, co jest na ekranie – po zmianie trzeba sprawdzić ponownie.
-  const changeSelection = (s: RecipientSelection) => {
-    setSelection(s);
-    preview.reset();
-  };
-  const changeComposer = (c: ComposerValue) => {
-    setComposer(c);
-    preview.reset();
-  };
+  const p = ready ? preview.data : undefined;
+  const fresh = ready && settled === current && !!p && !preview.isPlaceholderData && !preview.isFetching;
 
   return (
     <div className="mx-auto max-w-4xl pb-28">
@@ -76,42 +79,43 @@ export function NewNoticePage() {
       )}
 
       <h2 className="mb-2 text-xl font-bold">1. Do kogo?</h2>
-      <RecipientPicker directory={o.directory} value={selection} onChange={changeSelection} />
+      <RecipientPicker directory={o.directory} value={selection} onChange={setSelection} />
 
       <h2 className="mt-6 mb-2 text-xl font-bold">2. Co i od kogo?</h2>
-      <MessageComposer value={composer} onChange={changeComposer} senders={o.senders} defaultSender={o.defaultSender} />
+      <MessageComposer value={composer} onChange={setComposer} senders={o.senders} defaultSender={o.defaultSender} />
 
-      <h2 className="mt-6 mb-2 text-xl font-bold">3. Sprawdź</h2>
-      {preview.error && <Notice tone="error">{errorMessage(preview.error)}</Notice>}
-      {!p && (
-        <Button disabled={!ready} busy={preview.isPending} onClick={() => preview.mutate()}>
-          Sprawdź odbiorców i koszt
-        </Button>
-      )}
-      {p && <PreviewCard p={p} />}
+      <h2 className="mt-6 mb-2 text-xl font-bold">3. Podgląd</h2>
+      <div aria-live="polite">
+        {!ready ? (
+          <p className="text-muted">Wybierz odbiorców i wpisz treść – tu pojawi się liczba odbiorców, koszt i braki numerów.</p>
+        ) : preview.error && settled === current && !preview.isFetching ? (
+          <Notice tone="error">{errorMessage(preview.error)}</Notice>
+        ) : p ? (
+          <div className={`transition-opacity ${fresh ? '' : 'opacity-60'}`}>
+            <PreviewCard p={p} />
+          </div>
+        ) : (
+          <Loading />
+        )}
+      </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 shadow-[0_-6px_16px_-6px_rgb(15_23_42/0.15)] backdrop-blur">
         <div className="mx-auto flex max-w-4xl gap-3">
           <Button variant="secondary" className="flex-1" onClick={() => navigate(-1)}>
             Anuluj
           </Button>
-          {p ? (
-            <Button
-              variant="danger"
-              className="flex-[2] text-lg"
-              disabled={p.blocking.length > 0 || !o.hasPin}
-              onClick={() => {
-                send.reset();
-                setPinOpen(true);
-              }}
-            >
-              WYŚLIJ DO {plural(p.recipients, 'ODBIORCY', 'ODBIORCÓW', 'ODBIORCÓW')}
-            </Button>
-          ) : (
-            <Button className="flex-[2]" disabled={!ready} busy={preview.isPending} onClick={() => preview.mutate()}>
-              Dalej: sprawdź
-            </Button>
-          )}
+          <Button
+            variant="danger"
+            className="flex-[2] text-lg"
+            disabled={!fresh || !p || p.blocking.length > 0 || !o.hasPin}
+            busy={ready && !fresh && !preview.error}
+            onClick={() => {
+              send.reset();
+              setPinOpen(true);
+            }}
+          >
+            {fresh && p ? `WYŚLIJ DO ${plural(p.recipients, 'ODBIORCY', 'ODBIORCÓW', 'ODBIORCÓW')}` : 'WYŚLIJ'}
+          </Button>
         </div>
       </div>
 

@@ -26,10 +26,10 @@ nie dostają SMS-ów.
 
 | Czas | Kto | Co robi | Na co patrzymy |
 |---|---|---|---|
-| 0:00 | Dyrekcja | Pulpit → **ĆWICZENIA** → zdarzenie → zakres: pilotażowe klasy → podgląd → PIN | Ile trwa od decyzji do wysłania? Czy podgląd SMS był zrozumiały? |
+| 0:00 | Dyrekcja | Pulpit → **ĆWICZENIA** → zdarzenie → „Kogo dotyczy” → Zmień: pilotażowe klasy → PIN | Ile trwa od decyzji do wysłania? Czy podgląd SMS był zrozumiały? |
 | 0:01 | Dyrekcja | Telefony testowe dostają SMS z dopiskiem „CWICZENIA” | Czas doręczenia, treść czytelna na telefonie |
 | 0:02 | Nauczyciele | Wyprowadzają klasy do punktu zbiórki | – |
-| 0:05 | Nauczyciele | Telefon → **Lista obecności** → klasa → dotykają obecnych; „Więcej” → nieobecny / nieodnaleziony | Ile trwa odhaczenie klasy? Czy kafelki są wygodne na zimnie, w rękawiczkach? |
+| 0:05 | Nauczyciele | Telefon (lista obecności otwiera się od razu) → klasa → dotykają obecnych; „Więcej” → nieobecny / nieodnaleziony | Ile trwa odhaczenie klasy? Czy kafelki są wygodne na zimnie, w rękawiczkach? |
 | 0:07 | 1 nauczyciel | **Tryb samolotowy** → zamknięcie i ponowne otwarcie aplikacji → odhaczenie 2 uczniów → wyłączenie trybu samolotowego | Czy lista otworzyła się bez sieci? Czy zmiany dotarły po powrocie zasięgu (widać je w centrum alertu)? |
 | 0:08 | Dyrekcja | **Centrum alertu**: obecni / nieodnalezieni na żywo | Czy dyrekcja widzi stan klas bez dzwonienia do nauczycieli? |
 | 0:10 | Dyrekcja | **Zmień punkt zbiórki** dla jednej klasy (symulacja) | Czy nauczyciel zauważył zmianę? |

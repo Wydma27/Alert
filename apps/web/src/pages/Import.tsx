@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ChangeEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
@@ -15,7 +15,7 @@ import {
   type ImportValidationResponse,
   type TeacherImportField,
 } from '@alert/shared';
-import { Badge, Button, buttonClass, Card, Checkbox, Field, Notice, PageHeader, Select } from '../components/ui';
+import { Badge, Button, buttonClass, Card, Checkbox, Field, Loading, Notice, PageHeader, Select } from '../components/ui';
 import { api, errorMessage } from '../lib/api';
 import { plural } from '../lib/format';
 
@@ -34,17 +34,28 @@ export function ImportPage() {
   const [mapping, setMapping] = useState<ImportMapping>({});
   const [order, setOrder] = useState<FullNameOrder>('LAST_FIRST');
   const [mode, setMode] = useState<Mode>('upsert');
-  const [validation, setValidation] = useState<ImportValidationResponse | null>(null);
+  const [showColumns, setShowColumns] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [result, setResult] = useState<ImportCommitResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const options = { mapping, fullNameOrder: order, mode };
+  // Sprawdzenie uruchamia się samo: po wczytaniu pliku i po każdej zmianie kolumn, kolejności lub trybu.
+  const validation = useQuery({
+    queryKey: ['import-validate', upload?.importId, options],
+    queryFn: () => api.post<ImportValidationResponse>(`/import/${upload!.importId}/validate`, options),
+    enabled: !!upload && !result,
+    retry: false,
+    staleTime: Infinity,
+  });
+
   function reset() {
     if (upload) void api.delete(`/import/${upload.importId}`).catch(() => undefined);
+    queryClient.removeQueries({ queryKey: ['import-validate'] });
     setUpload(null);
     setMapping({});
-    setValidation(null);
+    setShowColumns(false);
     setResult(null);
     setError(null);
     setConfirmDelete(false);
@@ -73,15 +84,14 @@ export function ImportPage() {
       const res = await api.upload<ImportUploadResponse>(`/import/upload?type=${type}`, form);
       setUpload(res);
       setMapping(res.suggestedMapping);
-      setValidation(null);
+      setShowColumns(false);
+      setConfirmDelete(false);
       setResult(null);
     });
   }
 
-  const options = () => ({ mapping, fullNameOrder: order, mode });
-
   function changeMapping(field: ImportField | TeacherImportField, value: string) {
-    setValidation(null);
+    setConfirmDelete(false);
     setMapping((m) => {
       const next = { ...m };
       if (value === '') delete next[field];
@@ -138,7 +148,7 @@ export function ImportPage() {
 
       {!upload && (
         <Card className="max-w-2xl">
-          <h2 className="mb-2 text-xl font-bold">1. Co importujesz?</h2>
+          <h2 className="mb-2 text-xl font-bold">Co importujesz?</h2>
           <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(
               [
@@ -190,37 +200,83 @@ export function ImportPage() {
         <div className="flex flex-col gap-4">
           <Card>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-bold">2. Przypisz kolumny</h2>
+              <h2 className="text-xl font-bold">
+                Plik {upload.filename} · {plural(upload.totalRows, 'wiersz', 'wiersze', 'wierszy')}
+              </h2>
               <Button variant="ghost" onClick={reset}>
                 Zmień plik
               </Button>
             </div>
-            <p className="mb-3">
-              Plik <strong>{upload.filename}</strong>: {plural(upload.totalRows, 'wiersz', 'wiersze', 'wierszy')}. Kolumny dopasowano
-              automatycznie – sprawdź je.
-            </p>
             {upload.ignoredColumns.length > 0 && (
               <div className="mb-3">
                 <Notice tone="info">Pominięte kolumny (dane niepotrzebne do alarmu): {upload.ignoredColumns.join(', ')}</Notice>
               </div>
             )}
 
-            <div className="grid gap-3 md:grid-cols-2">
-              {FIELD_SETS[upload.type].fields.map((field) => (
-                <Field key={field} label={FIELD_SETS[upload.type].labels[field]!}>
-                  {(id) => (
-                    <Select id={id} value={mapping[field] ?? ''} onChange={(e) => changeMapping(field, e.target.value)}>
-                      <option value="">— nie importuj —</option>
-                      {upload.headers.map((h, i) => (
-                        <option key={i} value={i}>
-                          {h}
-                        </option>
-                      ))}
-                    </Select>
-                  )}
-                </Field>
-              ))}
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-semibold">Kolumny dopasowane automatycznie{showColumns ? '' : ':'}</div>
+                <ul className={`text-muted ${showColumns ? 'hidden' : ''}`}>
+                  {FIELD_SETS[upload.type].fields
+                    .filter((f) => mapping[f] !== undefined)
+                    .map((f) => (
+                      <li key={f}>
+                        {FIELD_SETS[upload.type].labels[f]} ← „{upload.headers[mapping[f]!]}”
+                      </li>
+                    ))}
+                </ul>
+              </div>
+              <Button variant="secondary" aria-expanded={showColumns} onClick={() => setShowColumns((v) => !v)}>
+                {showColumns ? 'Gotowe' : 'Zmień kolumny'}
+              </Button>
             </div>
+
+            {(showColumns || validation.isError) && (
+              <>
+                <div className="mt-4 grid gap-3 md:grid-cols-2">
+                  {FIELD_SETS[upload.type].fields.map((field) => (
+                    <Field key={field} label={FIELD_SETS[upload.type].labels[field]!}>
+                      {(id) => (
+                        <Select id={id} value={mapping[field] ?? ''} onChange={(e) => changeMapping(field, e.target.value)}>
+                          <option value="">— nie importuj —</option>
+                          {upload.headers.map((h, i) => (
+                            <option key={i} value={i}>
+                              {h}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    </Field>
+                  ))}
+                </div>
+
+                <h3 className="mt-5 mb-2 font-bold">Podgląd pierwszych wierszy</h3>
+                <div className="overflow-x-auto rounded-xl border border-line">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-100">
+                      <tr>
+                        {upload.headers.map((h, i) => (
+                          <th key={i} className="whitespace-nowrap p-2">
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {upload.sampleRows.map((row, r) => (
+                        <tr key={r} className="border-t border-line">
+                          {row.map((cell, c) => (
+                            <td key={c} className="whitespace-nowrap p-2">
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
 
             {mapping.fullName !== undefined && (
               <fieldset className="mt-4">
@@ -235,7 +291,7 @@ export function ImportPage() {
                         checked={order === o}
                         onChange={() => {
                           setOrder(o);
-                          setValidation(null);
+                          setConfirmDelete(false);
                         }}
                       />
                       {o === 'LAST_FIRST' ? 'Nazwisko Imię (np. Kowalski Jan)' : 'Imię Nazwisko (np. Jan Kowalski)'}
@@ -245,91 +301,49 @@ export function ImportPage() {
               </fieldset>
             )}
 
-            <h3 className="mt-5 mb-2 font-bold">Podgląd pierwszych wierszy</h3>
-            <div className="overflow-x-auto rounded-xl border border-line">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-100">
-                  <tr>
-                    {upload.headers.map((h, i) => (
-                      <th key={i} className="whitespace-nowrap p-2">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {upload.sampleRows.map((row, r) => (
-                    <tr key={r} className="border-t border-line">
-                      {row.map((cell, c) => (
-                        <td key={c} className="whitespace-nowrap p-2">
-                          {cell}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-
-          <Card>
-            <h2 className="mb-2 text-xl font-bold">3. Tryb i sprawdzenie</h2>
-            <fieldset className="mb-4 flex flex-col gap-1">
-              <legend className="sr-only">Tryb importu</legend>
-              <label className="flex min-h-12 items-start gap-2">
-                <input
-                  type="radio"
-                  name="mode"
-                  className="mt-1 size-5 accent-ink"
-                  checked={mode === 'upsert'}
-                  onChange={() => {
-                    setMode('upsert');
-                    setValidation(null);
-                  }}
-                />
-                <span>
-                  <strong>Dodaj i zaktualizuj</strong> – {teachers ? 'osoby' : 'uczniowie'} spoza pliku zostają bez zmian.
-                </span>
-              </label>
-              <label className="flex min-h-12 items-start gap-2">
-                <input
-                  type="radio"
-                  name="mode"
-                  className="mt-1 size-5 accent-ink"
-                  checked={mode === 'sync'}
-                  onChange={() => {
-                    setMode('sync');
-                    setValidation(null);
-                  }}
-                />
-                <span>
-                  <strong>Pełna synchronizacja</strong> – {teachers ? 'osoby' : 'uczniowie'}, których nie ma w pliku, zostaną <strong>usunięci</strong> (np. nowy rok
-                  szkolny, pełny eksport z dziennika).
-                </span>
-              </label>
+            <fieldset className="mt-4 flex flex-col gap-1">
+              <legend className="font-semibold">Tryb</legend>
+              {(
+                [
+                  ['upsert', <><strong>Dodaj i zaktualizuj</strong> – {teachers ? 'osoby' : 'uczniowie'} spoza pliku zostają bez zmian.</>],
+                  [
+                    'sync',
+                    <>
+                      <strong>Pełna synchronizacja</strong> – {teachers ? 'osoby' : 'uczniowie'}, których nie ma w pliku, zostaną <strong>usunięci</strong> (np.
+                      nowy rok szkolny, pełny eksport z dziennika).
+                    </>,
+                  ],
+                ] as [Mode, React.ReactNode][]
+              ).map(([m, label]) => (
+                <label key={m} className="flex min-h-12 items-start gap-2">
+                  <input
+                    type="radio"
+                    name="mode"
+                    className="mt-1 size-5 accent-ink"
+                    checked={mode === m}
+                    onChange={() => {
+                      setMode(m);
+                      setConfirmDelete(false);
+                    }}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
             </fieldset>
-            <Button
-              busy={busy && !validation}
-              onClick={() =>
-                void run(async () => {
-                  setConfirmDelete(false);
-                  setValidation(await api.post<ImportValidationResponse>(`/import/${upload.importId}/validate`, options()));
-                })
-              }
-            >
-              Sprawdź dane
-            </Button>
           </Card>
 
-          {validation && (
+          {validation.isLoading && <Loading />}
+          {validation.error && <Notice tone="error">{errorMessage(validation.error)}</Notice>}
+          {validation.data && (
             <ValidationResult
-              v={validation}
+              v={validation.data}
               confirmDelete={confirmDelete}
               setConfirmDelete={setConfirmDelete}
               busy={busy}
               onCommit={() =>
                 void run(async () => {
-                  setResult(await api.post<ImportCommitResponse>(`/import/${upload.importId}/commit`, options()));
+                  setResult(await api.post<ImportCommitResponse>(`/import/${upload.importId}/commit`, options));
+                  queryClient.removeQueries({ queryKey: ['import-validate'] });
                   await queryClient.invalidateQueries();
                 })
               }
@@ -371,7 +385,7 @@ function ValidationResult({
 
   return (
     <Card>
-      <h2 className="mb-3 text-xl font-bold">4. Wynik sprawdzenia</h2>
+      <h2 className="mb-3 text-xl font-bold">Wynik sprawdzenia</h2>
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Summary label="nowych" value={v.toCreate} />
         <Summary label="do zmiany" value={v.toUpdate} />
