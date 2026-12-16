@@ -16,6 +16,7 @@
     "db:migrate": "npm run db:migrate -w apps/api",
     "db:seed": "npm run db:seed -w apps/api",
     "db:reset": "npm run db:reset -w apps/api",
+    "db:schema": "node scripts/export-schema.mjs",
     "dev": "concurrently -n api,web -c red,blue \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "dev:all": "concurrently -n db,api,web -c gray,red,blue \"npm run db:local\" \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "build": "npm run build -w apps/web && npm run build -w apps/api",

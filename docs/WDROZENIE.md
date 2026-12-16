@@ -117,7 +117,7 @@ SMS_CALLBACK_BASE_URL=https://alert.twojaszkola.pl   # raporty doręczeń (SMSAP
 `pg_dump`/`pg_restore`. Prościej: zacząć na serwerze od czystej bazy i zaimportować dane z dziennika jeszcze raz.
 
 ```bash
-sudo -u alert npm run db:deploy      # tabele
+sudo -u alert npm run db:deploy      # tabele (albo wcześniej: psql -d alert -f baza/schemat.sql – ten sam efekt)
 sudo -u alert npm run build          # frontend + serwer
 sudo -u alert mkdir -p .data/emergency
 ```

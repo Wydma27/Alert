@@ -4,7 +4,8 @@ Aplikacja do wysyłania powiadomień SMS w szkole w razie zagrożenia: wiadomoś
 i rodziców** (całe grupy, klasy albo wybrane osoby) oraz alarm ewakuacyjny w stylu alertu RCB – rodzic od razu
 wie, gdzie jest dziecko. Działa także przy awarii bazy danych lub serwera (tryb awaryjny).
 
-**Wdrażasz w szkole? Zacznij od [docs/WDROZENIE.md](docs/WDROZENIE.md).**
+**Wdrażasz w szkole albo na hostingu? Zacznij od [START.md](START.md)** (wymagania, pusta baza `baza/schemat.sql`),
+szczegóły w [docs/WDROZENIE.md](docs/WDROZENIE.md).
 Zgodność z wytycznymi (9 punktów): [docs/WYMAGANIA.md](docs/WYMAGANIA.md).
 Architektura, model danych i decyzje: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md).
 Pierwsze ćwiczenia z nauczycielami: [docs/PILOTAZ.md](docs/PILOTAZ.md). Materiał dla IOD: [docs/RODO.md](docs/RODO.md).
@@ -143,6 +144,7 @@ Bez HTTPS telefon nie włączy pracy bez zasięgu ani kopii kontaktów w urządz
 | `npm run db:seed` | **czyści** dane szkoły, konta i alerty, wgrywa dane demo (zablokowane przy `NODE_ENV=production`) |
 | `npm run db:reset` | usuwa całą bazę i tworzy tabele od nowa (także dziennik) |
 | `npm run db:migrate` | nowa migracja po zmianie `apps/api/prisma/schema.prisma` |
+| `npm run db:schema` | odświeża `baza/schemat.sql` (pusta baza do wgrania na hostingu) po nowej migracji |
 
 ## Bezpieczeństwo i RODO
 
