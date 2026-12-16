@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { AssemblyPointDto } from '@alert/shared';
+import { POINT_EDIT_ROLES, type AssemblyPointDto } from '@alert/shared';
 import { prisma } from '../db';
 import { audit } from '../lib/audit';
 import { idParam, parseOr400 } from '../lib/http';
@@ -22,6 +22,8 @@ const pointSchema = z.object({
 });
 
 export async function assemblyPointRoutes(app: FastifyInstance) {
+  const canEdit = { preHandler: requireRole(...POINT_EDIT_ROLES) };
+
   app.get('/assembly-points', { preHandler: requireLogin }, async (): Promise<AssemblyPointDto[]> => {
     return prisma.assemblyPoint.findMany({
       orderBy: [{ active: 'desc' }, { name: 'asc' }],
@@ -29,14 +31,14 @@ export async function assemblyPointRoutes(app: FastifyInstance) {
     });
   });
 
-  app.post('/assembly-points', { preHandler: requireRole('ADMIN') }, async (req) => {
+  app.post('/assembly-points', canEdit, async (req) => {
     const data = parseOr400(pointSchema, req.body);
     const point = await prisma.assemblyPoint.create({ data });
     await audit(req, { action: 'assembly_point.create', entity: 'assembly_point', entityId: point.id, details: { name: point.name } });
     return point;
   });
 
-  app.put('/assembly-points/:id', { preHandler: requireRole('ADMIN') }, async (req) => {
+  app.put('/assembly-points/:id', canEdit, async (req) => {
     const id = idParam(req.params);
     const data = parseOr400(pointSchema, req.body);
     const point = await prisma.assemblyPoint.update({ where: { id }, data });
@@ -44,7 +46,7 @@ export async function assemblyPointRoutes(app: FastifyInstance) {
     return point;
   });
 
-  app.delete('/assembly-points/:id', { preHandler: requireRole('ADMIN') }, async (req) => {
+  app.delete('/assembly-points/:id', canEdit, async (req) => {
     const id = idParam(req.params);
     const point = await prisma.assemblyPoint.delete({ where: { id } });
     await audit(req, { action: 'assembly_point.delete', entity: 'assembly_point', entityId: id, details: { name: point.name } });

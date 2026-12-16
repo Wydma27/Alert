@@ -16,5 +16,7 @@ export function requiresTwoFactor(role: Role): boolean {
 
 /** Kto może przeglądać dane uczniów i opiekunów. */
 export const DATA_VIEW_ROLES: readonly Role[] = ['ADMIN', 'DYREKCJA'];
-/** Kto może zmieniać dane uczniów, opiekunów, klas, punktów zbiórki i importować. */
+/** Kto może zmieniać dane uczniów, opiekunów i klas oraz importować. */
 export const DATA_EDIT_ROLES: readonly Role[] = ['ADMIN'];
+/** Punkty zbiórki (bez danych osobowych) – dodaje i zmienia także dyrekcja. */
+export const POINT_EDIT_ROLES: readonly Role[] = ['ADMIN', 'DYREKCJA'];

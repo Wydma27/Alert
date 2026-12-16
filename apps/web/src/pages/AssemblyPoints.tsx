@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import type { AssemblyPointDto } from '@alert/shared';
+import { POINT_EDIT_ROLES, type AssemblyPointDto } from '@alert/shared';
 import { Badge, Button, Card, Checkbox, ConfirmModal, Field, Loading, Modal, Notice, PageHeader, TextInput } from '../components/ui';
 import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -10,7 +10,7 @@ const EMPTY: Draft = { name: '', address: '', mapUrl: '', notes: '', active: tru
 
 export function AssemblyPointsPage() {
   const { hasRole } = useAuth();
-  const canEdit = hasRole('ADMIN');
+  const canEdit = hasRole(...POINT_EDIT_ROLES);
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery({
     queryKey: ['assembly-points'],

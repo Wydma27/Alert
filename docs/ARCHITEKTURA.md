@@ -129,7 +129,8 @@ ich danych; dane osobowe w historii usuwa retencja.
 | Wiadomości SMS do grup (PIN), raporty, numery do poprawy | ✔ | ✔ | – |
 | Tryb awaryjny, kopia kontaktów w urządzeniu | ✔ | ✔ | – |
 | Podgląd uczniów, opiekunów, nauczycieli, klas, punktów, szablonów | ✔ | ✔ | – |
-| Edycja danych, import, szablony, typy zdarzeń, numery testowe | ✔ | – | – |
+| Punkty zbiórki: dodawanie, edycja, usuwanie | ✔ | ✔ | – |
+| Edycja pozostałych danych, import, szablony, typy zdarzeń, numery testowe | ✔ | – | – |
 | Użytkownicy | ✔ | – | – |
 | Dziennik zdarzeń | ✔ | podgląd | – |
 | 2FA | obowiązkowe | obowiązkowe | opcjonalne |
